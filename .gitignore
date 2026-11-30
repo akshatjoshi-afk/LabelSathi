@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+backend.zip
+backend-updated.zip
+lambda-package/
+__pycache__/
+*.py[cod]

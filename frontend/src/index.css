@@ -1,0 +1,344 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Design tokens ─────────────────────────────────────── */
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --border: #e8e1d5;
+  --text: #1c1917;
+  --muted: #57534e;
+  --brand-deep: #1c2a3a;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --tint: #eaf0ff;
+  --on-tint: #1e3a8a;
+
+  /* Motion tokens */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 400ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Noto Sans", "Noto Sans Devanagari", sans-serif;
+}
+
+h1, h2, h3, .card-title, .font-serif {
+  font-family: "Noto Serif", "Noto Serif Devanagari", serif;
+  font-weight: 600;
+}
+
+/* ─── Page/screen enter ──────────────────────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.anim-enter {
+  animation: fade-up var(--dur-base) var(--ease) both;
+}
+/* stagger helpers */
+.anim-enter-delay-1 { animation-delay: 60ms; }
+.anim-enter-delay-2 { animation-delay: 120ms; }
+.anim-enter-delay-3 { animation-delay: 180ms; }
+
+/* ─── Verdict card stagger (results) ────────────────────── */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card-stagger {
+  animation: card-in var(--dur-base) var(--ease) both;
+}
+
+/* ─── Preview image fade-in ─────────────────────────────── */
+@keyframes preview-in {
+  from { opacity: 0; transform: scale(0.98); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.preview-enter {
+  animation: preview-in var(--dur-base) var(--ease) both;
+}
+
+/* ─── Scan-line loader ───────────────────────────────────── */
+@keyframes scan-sweep {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(1300%); opacity: 0; }
+}
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: rgba(29, 78, 216, 0.6); /* primary @ 60% */
+  animation: scan-sweep 1.6s var(--ease) infinite;
+  pointer-events: none;
+}
+
+/* ─── Skeleton pulse ─────────────────────────────────────── */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 0.25; }
+}
+.skeleton {
+  animation: skeleton-pulse 1.6s var(--ease) infinite;
+}
+
+/* ─── Disclosure height transition ──────────────────────── */
+.disclosure-body {
+  overflow: hidden;
+  transition: max-height 200ms var(--ease), opacity 200ms var(--ease);
+}
+.disclosure-body[data-open="true"]  { max-height: 800px; opacity: 1; }
+.disclosure-body[data-open="false"] { max-height: 0;     opacity: 0; }
+
+/* ─── Chevron rotation ───────────────────────────────────── */
+.chevron {
+  transition: transform 200ms var(--ease);
+}
+.chevron[data-open="true"]  { transform: rotate(180deg); }
+.chevron[data-open="false"] { transform: rotate(0deg); }
+
+/* ─── Language cross-fade ────────────────────────────────── */
+@keyframes lang-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.lang-change {
+  animation: lang-fade var(--dur-fast) var(--ease) both;
+}
+
+/* ─── Button interactions ────────────────────────────────── */
+.btn-primary {
+  transition: background-color var(--dur-fast) var(--ease),
+              transform var(--dur-fast) var(--ease),
+              box-shadow var(--dur-fast) var(--ease);
+}
+.btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+.btn-primary:active:not(:disabled) { transform: scale(0.98); }
+
+.btn-secondary {
+  transition: background-color var(--dur-fast) var(--ease),
+              transform var(--dur-fast) var(--ease);
+}
+.btn-secondary:hover { background-color: var(--bg); }
+.btn-secondary:active { transform: scale(0.98); }
+
+/* ─── Focus ring (fading) ────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  transition: outline-offset var(--dur-fast) var(--ease);
+}
+
+/* ─── Toggle rows ────────────────────────────────────────── */
+/* Native switch-style toggle built from checkbox */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background-color: var(--border);
+  transition: background-color var(--dur-fast) var(--ease);
+  cursor: pointer;
+}
+.toggle-switch input:checked + .toggle-track {
+  background-color: var(--primary);
+}
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  transition: transform var(--dur-fast) var(--ease);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.toggle-switch input:checked + .toggle-track::after {
+  transform: translateX(16px);
+}
+.toggle-switch input:focus-visible + .toggle-track {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ─── Verdict card highlight (hover/focus) ───────────────── */
+.finding-card {
+  transition: box-shadow var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease);
+}
+.finding-card:hover,
+.finding-card:focus-within {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+/* ─── Ledger Zig-Zag Bottom Edge ────────────────────────── */
+.ledger-zigzag {
+  position: relative;
+}
+.ledger-zigzag::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background-repeat: repeat-x;
+  background-size: 16px 10px;
+  background-image: radial-gradient(circle at 8px -3px, transparent 8px, #ffffff 9px);
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,0.03));
+}
+
+/* ─── Strip Cell Stagger ─────────────────────────────────── */
+@keyframes cell-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.strip-cell-anim {
+  animation: cell-enter 250ms var(--ease) both;
+}
+
+/* ─── Loading Strip Sweep ────────────────────────────────── */
+@keyframes strip-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.loading-strip-cell {
+  background: linear-gradient(90deg, #ffffff 0%, #eaf0ff 50%, #ffffff 100%);
+  background-size: 200% 100%;
+  animation: strip-sweep 1.8s ease-in-out infinite;
+}
+
+/* ─── Tabular Numerals ───────────────────────────────────── */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Pin & Ledger Hover Highlight ───────────────────────── */
+.highlight-sync {
+  transition: transform 150ms var(--ease),
+              box-shadow 150ms var(--ease),
+              border-color 150ms var(--ease),
+              background-color 150ms var(--ease);
+}
+
+/* ─── Corner bracket viewfinder styling ─────────────────── */
+.viewfinder-bracket {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: var(--border);
+  transition: border-color var(--dur-fast) var(--ease);
+  pointer-events: none;
+}
+.dropzone:hover .viewfinder-bracket,
+.dropzone[data-dragging="true"] .viewfinder-bracket {
+  border-color: var(--primary);
+}
+.bracket-tl {
+  top: 12px;
+  left: 12px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+.bracket-tr {
+  top: 12px;
+  right: 12px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+.bracket-bl {
+  bottom: 12px;
+  left: 12px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+.bracket-br {
+  bottom: 12px;
+  right: 12px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+/* ─── Segmented lang control ─────────────────────────────── */
+.seg-ctrl {
+  display: inline-flex;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  padding: 2px;
+  gap: 2px;
+}
+.seg-btn {
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: background-color var(--dur-fast) var(--ease),
+              color var(--dur-fast) var(--ease),
+              box-shadow var(--dur-fast) var(--ease);
+  color: var(--muted);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.seg-btn[aria-pressed="true"] {
+  background-color: var(--surface);
+  color: var(--brand-deep);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.seg-btn:hover:not([aria-pressed="true"]) {
+  color: var(--text);
+}
+
+/* ─── prefers-reduced-motion: kill all motion ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .scan-line { display: none !important; }
+  .loading-strip-cell {
+    background: #eaf0ff !important;
+    animation: none !important;
+  }
+  .disclosure-body[data-open="true"]  { max-height: none; opacity: 1; }
+  .disclosure-body[data-open="false"] { max-height: 0;    opacity: 0; }
+}

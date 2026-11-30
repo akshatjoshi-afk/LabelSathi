@@ -1,0 +1,294 @@
+{
+  "ruleset_version": "3.1.0",
+  "as_amended_to": "2026-01-01",
+  "last_verified": "2026-11-28",
+  "changelog": [
+    {
+      "date": "2025-01-01",
+      "change": "Medical devices exempted and moved under Medical Devices Rules, 2017",
+      "source_url": "https://consumeraffairs.nic.in"
+    }
+  ],
+  "text_pack": {
+    "names_en": {
+      "MANUFACTURER": "Manufacturer / packer / importer name and address",
+      "COMMON_NAME": "Common or generic name of the product",
+      "NET_QUANTITY": "Net quantity",
+      "MFG_DATE": "Month and year of manufacture or packing",
+      "MRP": "Maximum Retail Price (MRP), inclusive of all taxes",
+      "CONSUMER_CARE": "Consumer care details",
+      "COUNTRY_OF_ORIGIN": "Country of origin"
+    },
+    "names_hi": {
+      "MANUFACTURER": "निर्माता/पैकर/आयातक का नाम और पता",
+      "COMMON_NAME": "वस्तु का सामान्य नाम",
+      "NET_QUANTITY": "शुद्ध मात्रा",
+      "MFG_DATE": "निर्माण या पैकिंग का महीना और वर्ष",
+      "MRP": "अधिकतम खुदरा मूल्य (MRP), सभी करों सहित",
+      "CONSUMER_CARE": "उपभोक्ता सहायता की जानकारी",
+      "COUNTRY_OF_ORIGIN": "उत्पत्ति का देश"
+    },
+    "verdict_en": {
+      "PASS": "{name} was found.",
+      "POSSIBLE_VIOLATION": "{name} was not found on the pack or is not in the expected format. This may be a possible violation.",
+      "NEEDS_HUMAN_CHECK": "{name} could not be read clearly. Please check the pack yourself.",
+      "NOT_APPLICABLE": "{name} does not apply to this product."
+    },
+    "verdict_hi": {
+      "PASS": "{name} मिल गया है।",
+      "POSSIBLE_VIOLATION": "{name} पैक पर नहीं दिखा या सही रूप में नहीं लिखा है। यह संभावित उल्लंघन हो सकता है।",
+      "NEEDS_HUMAN_CHECK": "{name} साफ़ नहीं पढ़ा जा सका। कृपया पैक पर खुद जाँच लें।",
+      "NOT_APPLICABLE": "{name} इस उत्पाद पर लागू नहीं है।"
+    },
+    "summary_en": "{p} items looked fine, {v} may be possible violations, and {h} need you to check the pack yourself.",
+    "summary_hi": "{p} बातें सही मिलीं, {v} में संभावित उल्लंघन है, और {h} आपको खुद जाँचनी होंगी।",
+    "disclaimer_en": "Informational only, not legal advice. Please confirm with the state Legal Metrology department.",
+    "disclaimer_hi": "यह केवल जानकारी के लिए है, कानूनी सलाह नहीं है। कृपया राज्य के वैध माप विज्ञान विभाग से पुष्टि करें।"
+  },
+  "rules": [
+    {
+      "rule_id": "LM_PCR_2011_MANUFACTURER",
+      "declaration": "MANUFACTURER",
+      "title": "Manufacturer / Packer / Importer Name & Address",
+      "description": "Name and complete postal address of the manufacturer, packer, or importer.",
+      "how_detected": {
+        "keywords": ["manufactured by", "mfd by", "packed by", "pkd by", "marketed by", "imported by"],
+        "regex": [
+          "(?:manufactured|mfd|packed|pkd|marketed|imported)\\s+by\\s*[:\\-]?\\s*.+",
+          "\\b[1-9]\\d{5}\\b"
+        ]
+      },
+      "format_requirements": {
+        "requires_postal_address": true
+      },
+      "applies_when": {
+        "always": true
+      },
+      "exemptions": [
+        {
+          "condition": "product_type == 'Medical device'",
+          "reason": "Governed by the Medical Devices Rules, 2017"
+        },
+        {
+          "condition": "large_or_industrial == true",
+          "reason": "Pack above 25 kg/litres or industrial/institutional"
+        }
+      ],
+      "citation": "RULE_REF_TO_VERIFY",
+      "source_url": "https://consumeraffairs.nic.in",
+      "amendment_note": "Standard packaged commodity declaration.",
+      "last_verified": "2026-11-28",
+      "verified": false
+    },
+    {
+      "rule_id": "LM_PCR_2011_COMMON_NAME",
+      "declaration": "COMMON_NAME",
+      "title": "Common or Generic Name",
+      "description": "Common or generic name of the commodity contained in the package.",
+      "how_detected": {
+        "keywords": ["product", "item", "contains", "generic name"],
+        "regex": [
+          "(?:common|generic)\\s+name\\s*[:\\-]?\\s*.+",
+          "^[A-Za-z][A-Za-z0-9\\s\\-&]{2,40}$"
+        ]
+      },
+      "format_requirements": {
+        "fuzzy_absence_check": true
+      },
+      "applies_when": {
+        "always": true
+      },
+      "exemptions": [
+        {
+          "condition": "product_type == 'Medical device'",
+          "reason": "Governed by the Medical Devices Rules, 2017"
+        },
+        {
+          "condition": "large_or_industrial == true",
+          "reason": "Pack above 25 kg/litres or industrial/institutional"
+        }
+      ],
+      "citation": "RULE_REF_TO_VERIFY",
+      "source_url": "https://consumeraffairs.nic.in",
+      "amendment_note": "Standard packaged commodity declaration.",
+      "last_verified": "2026-11-28",
+      "verified": false
+    },
+    {
+      "rule_id": "LM_PCR_2011_NET_QUANTITY",
+      "declaration": "NET_QUANTITY",
+      "title": "Net Quantity",
+      "description": "Net quantity in standard units of weight, measure, or number.",
+      "how_detected": {
+        "keywords": ["net qty", "net quantity", "net wt", "net weight", "net vol"],
+        "regex": [
+          "net\\s*(?:qty|quantity|wt|weight|vol|volume)\\s*[:\\-]?\\s*\\d+(?:\\.\\d+)?\\s*(?:g|gm|gms|kg|ml|l|ltr|litre|litres|nos|units|pcs)\\b",
+          "\\b\\d+(?:\\.\\d+)?\\s*(?:g|gm|gms|kg|ml|l|ltr|litre|litres|nos|units|pcs)\\b"
+        ]
+      },
+      "format_requirements": {
+        "requires_standard_unit": true
+      },
+      "applies_when": {
+        "always": true
+      },
+      "exemptions": [
+        {
+          "condition": "product_type == 'Medical device'",
+          "reason": "Governed by the Medical Devices Rules, 2017"
+        },
+        {
+          "condition": "large_or_industrial == true",
+          "reason": "Pack above 25 kg/litres or industrial/institutional"
+        }
+      ],
+      "citation": "RULE_REF_TO_VERIFY",
+      "source_url": "https://consumeraffairs.nic.in",
+      "amendment_note": "Standard packaged commodity declaration.",
+      "last_verified": "2026-11-28",
+      "verified": false
+    },
+    {
+      "rule_id": "LM_PCR_2011_MFG_DATE",
+      "declaration": "MFG_DATE",
+      "title": "Month & Year of Manufacture / Packing",
+      "description": "Month and year in which the commodity is manufactured or packed.",
+      "how_detected": {
+        "keywords": ["mfg", "mfd", "pkd", "packed", "manufactured", "best before", "use by"],
+        "regex": [
+          "(?:mfg|mfd|pkd|packed|manufactured)\\s*(?:date|on)?\\s*[:\\-]?\\s*(?:0?[1-9]|1[0-2])[/\\-](?:20)?\\d{2}",
+          "(?:mfg|mfd|pkd|packed|manufactured)\\s*(?:date|on)?\\s*[:\\-]?\\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\\s,\\-/]*(?:20)?\\d{2}"
+        ]
+      },
+      "format_requirements": {
+        "requires_month_year": true
+      },
+      "applies_when": {
+        "always": true
+      },
+      "exemptions": [
+        {
+          "condition": "product_type == 'Medical device'",
+          "reason": "Governed by the Medical Devices Rules, 2017"
+        },
+        {
+          "condition": "large_or_industrial == true",
+          "reason": "Pack above 25 kg/litres or industrial/institutional"
+        }
+      ],
+      "citation": "RULE_REF_TO_VERIFY",
+      "source_url": "https://consumeraffairs.nic.in",
+      "amendment_note": "Standard packaged commodity declaration.",
+      "last_verified": "2026-11-28",
+      "verified": false
+    },
+    {
+      "rule_id": "LM_PCR_2011_MRP",
+      "declaration": "MRP",
+      "title": "Maximum Retail Price (MRP)",
+      "description": "Maximum Retail Price (MRP) inclusive of all taxes.",
+      "how_detected": {
+        "keywords": ["mrp", "m.r.p", "maximum retail price", "incl. of all taxes", "inclusive of all taxes"],
+        "regex": [
+          "(?:m\\.?r\\.?p\\.?|maximum\\s+retail\\s+price)\\s*[:\\-]?\\s*(?:rs\\.?|inr|₹)\\s*\\d+(?:\\.\\d{1,2})?.*(?:incl\\.?|inclusive)\\s+of\\s+all\\s+taxes"
+        ]
+      },
+      "format_requirements": {
+        "requires_inclusive_of_all_taxes": true,
+        "invalid_tax_patterns": [
+          "(?:excl\\.?|exclusive)\\s+of\\s+(?:all\\s+)?taxes",
+          "\\+\\s*(?:gst|tax|taxes)"
+        ]
+      },
+      "applies_when": {
+        "always": true
+      },
+      "exemptions": [
+        {
+          "condition": "product_type == 'Medical device'",
+          "reason": "Governed by the Medical Devices Rules, 2017"
+        },
+        {
+          "condition": "large_or_industrial == true",
+          "reason": "Pack above 25 kg/litres or industrial/institutional"
+        }
+      ],
+      "citation": "RULE_REF_TO_VERIFY",
+      "source_url": "https://consumeraffairs.nic.in",
+      "amendment_note": "Standard packaged commodity declaration.",
+      "last_verified": "2026-11-28",
+      "verified": false
+    },
+    {
+      "rule_id": "LM_PCR_2011_CONSUMER_CARE",
+      "declaration": "CONSUMER_CARE",
+      "title": "Consumer Care Details",
+      "description": "Name, address, telephone number, or email for consumer complaints.",
+      "how_detected": {
+        "keywords": ["consumer care", "customer care", "toll free", "helpline"],
+        "regex": [
+          "(?:consumer|customer)\\s+care\\s*[:\\-]?\\s*.+",
+          "1800[\\s\\-]?\\d{3,}",
+          "[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}"
+        ]
+      },
+      "format_requirements": {
+        "requires_contact": true
+      },
+      "applies_when": {
+        "always": true
+      },
+      "exemptions": [
+        {
+          "condition": "product_type == 'Medical device'",
+          "reason": "Governed by the Medical Devices Rules, 2017"
+        },
+        {
+          "condition": "large_or_industrial == true",
+          "reason": "Pack above 25 kg/litres or industrial/institutional"
+        }
+      ],
+      "citation": "RULE_REF_TO_VERIFY",
+      "source_url": "https://consumeraffairs.nic.in",
+      "amendment_note": "Standard packaged commodity declaration.",
+      "last_verified": "2026-11-28",
+      "verified": false
+    },
+    {
+      "rule_id": "LM_PCR_2011_COUNTRY_OF_ORIGIN",
+      "declaration": "COUNTRY_OF_ORIGIN",
+      "title": "Country of Origin",
+      "description": "Country of origin for imported packaged commodities.",
+      "how_detected": {
+        "keywords": ["country of origin", "made in", "product of"],
+        "regex": [
+          "(?:country\\s+of\\s+origin|made\\s+in|product\\s+of)\\s*[:\\-]?\\s*[A-Za-z\\s]+"
+        ]
+      },
+      "format_requirements": {},
+      "applies_when": {
+        "always": false,
+        "is_imported": true
+      },
+      "exemptions": [
+        {
+          "condition": "product_type == 'Medical device'",
+          "reason": "Governed by the Medical Devices Rules, 2017"
+        },
+        {
+          "condition": "large_or_industrial == true",
+          "reason": "Pack above 25 kg/litres or industrial/institutional"
+        },
+        {
+          "condition": "is_imported == false",
+          "reason": "Applies only to imported packages"
+        }
+      ],
+      "citation": "RULE_REF_TO_VERIFY",
+      "source_url": "https://consumeraffairs.nic.in",
+      "amendment_note": "Required for imported packaged commodities.",
+      "last_verified": "2026-11-28",
+      "verified": false
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Label Saathi — Indian Legal Metrology (Packaged Commodities) Rules, 2011 compliance scanner.
+
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: CORS allowed origin for the HTTP API.
+  RekognitionRegion:
+    Type: String
+    Default: "ap-south-1"
+  BedrockRegion:
+    Type: String
+    Default: "ap-south-1"
+  BedrockModelId:
+    Type: String
+    Default: "anthropic.claude-3-haiku-20240307-v1:0"
+  HindiVoiceId:
+    Type: String
+    Default: "Aditi"
+  PollyEngine:
+    Type: String
+    Default: "standard"
+
+Globals:
+  Function:
+    Runtime: python3.12
+    CodeUri: ../backend/
+    Environment:
+      Variables:
+        REKOGNITION_REGION: !Ref RekognitionRegion
+        BEDROCK_REGION: !Ref BedrockRegion
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        HINDI_VOICE_ID: !Ref HindiVoiceId
+        POLLY_ENGINE: !Ref PollyEngine
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+        STATS_TABLE: !Ref ScanStatsTable
+
+Resources:
+  LabelSaathiHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowHeaders:
+          - Content-Type
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+
+  ScanStatsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: ScanStats
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  AnalyzeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: analyze.lambda_handler
+      Timeout: 15
+      MemorySize: 512
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - rekognition:DetectText
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - dynamodb:UpdateItem
+              Resource: !GetAtt ScanStatsTable.Arn
+      Events:
+        AnalyzeRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LabelSaathiHttpApi
+            Path: /analyze
+            Method: POST
+
+  ExplainFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: explain.lambda_handler
+      Timeout: 15
+      MemorySize: 256
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: !Sub "arn:aws:bedrock:${BedrockRegion}::foundation-model/${BedrockModelId}"
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:Query
+              Resource: !GetAtt ScanStatsTable.Arn
+      Events:
+        ExplainRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LabelSaathiHttpApi
+            Path: /explain
+            Method: POST
+        StatsRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LabelSaathiHttpApi
+            Path: /stats
+            Method: GET
+
+  SpeakFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: speak.lambda_handler
+      Timeout: 10
+      MemorySize: 256
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - polly:SynthesizeSpeech
+              Resource: "*"
+      Events:
+        SpeakRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LabelSaathiHttpApi
+            Path: /speak
+            Method: POST
+
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  FrontendOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-frontend-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  FrontendDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: S3Origin
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt FrontendOAC.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: S3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachedMethods:
+            - GET
+            - HEAD
+          ForwardedValues:
+            QueryString: false
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${FrontendBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${FrontendDistribution}"
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway HTTP API endpoint URL
+    Value: !Sub "https://${LabelSaathiHttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  CloudFrontUrl:
+    Description: CloudFront distribution URL for the static frontend
+    Value: !Sub "https://${FrontendDistribution.DomainName}"

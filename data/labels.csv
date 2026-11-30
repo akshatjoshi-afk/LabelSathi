@@ -1,0 +1,4 @@
+filename,product_type,is_imported,large_or_industrial,expected_manufacturer,expected_common_name,expected_net_quantity,expected_mfg_date,expected_mrp,expected_consumer_care,expected_country_of_origin
+sample_domestic_food.jpg,General Packaged Food/Commodity,false,false,PASS,PASS,PASS,PASS,PASS,PASS,NOT_APPLICABLE
+sample_imported_snack.jpg,General Packaged Food/Commodity,true,false,PASS,PASS,PASS,PASS,POSSIBLE_VIOLATION,PASS,PASS
+sample_medical_device.jpg,Medical device,false,false,NOT_APPLICABLE,NOT_APPLICABLE,NOT_APPLICABLE,NOT_APPLICABLE,NOT_APPLICABLE,NOT_APPLICABLE,NOT_APPLICABLE

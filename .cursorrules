@@ -1,0 +1,6 @@
+# UI/UX &amp; Design Rules (arhamhi/oxfords Anti-Slop Protocol)
+1. Style: Clean, plain, high-contrast light theme (\`slate-900\` text on \`slate-50\` background). Zero "AI slop" — no glowing neon gradients, heavy glassmorphism, or floating particle backgrounds.
+2\. Motion &amp; Scroll: Subtle entrance animations (e.g., fast fade-in \`animate-fade-in\` or light slide-up on hero section) and smooth scrolling (\`scroll-smooth\`). Keep transitions fast (under 300ms) and subtle — never distracting or laggy.
+3\. User Input Simplicity: Extremely simple, frictionless input interface. One-tap camera capture or drag-and-drop label image upload, paired with 3 simple toggle buttons (Imported?, Medical Device?, Large Pack?). Avoid long forms or multi-step input wizards.
+ 4\. Component Discipline: Pure Tailwind CSS with solid, high-contrast verdict badges: - Green (\`bg-emerald-100 text-emerald-800\`) for PASS - Amber (\`bg-amber-100 text-amber-800\`) for NEEDS\_HUMAN\_CHECK - Red (\`bg-rose-100 text-rose-800\`) for POSSIBLE\_VIOLATION - Slate (\`bg-slate-100 text-slate-800\`) for NOT\_APPLICABLE
+
